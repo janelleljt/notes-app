@@ -87,6 +87,24 @@ def get_notes():
         for note in notes
     ])
 
+@app.route("/notes/<int:note_id>", methods=["GET"])
+def get_note(note_id):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, title, content, created_at, updated_at FROM notes WHERE id = %s", (note_id,))
+            note = cur.fetchone()
+    if not note:
+        return jsonify({"error": "Note not found."}), 404
+    return jsonify(
+        {
+            "id": note[0],
+            "title": note[1],
+            "content": note[2],
+            "created_at": note[3].isoformat(),
+            "updated_at": note[4].isoformat(),
+        }
+    )
+
 # Endpoint to update an existing note by ID. Expects JSON body with 'title' and/or 'content'.
 @app.route("/notes/<int:note_id>", methods=["PUT"])
 def update_note(note_id):
