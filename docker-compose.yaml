@@ -1,0 +1,46 @@
+services:
+  backend:
+    build: ./backend-flask
+    ports:
+      - "5001:5000"
+    environment:
+      DB_HOST: postgres
+      DB_NAME: notesdb
+      DB_USER: postgres
+      DB_PASSWORD: password
+      REDIS_HOST: redis
+    volumes:
+      - ./backend-flask:/app
+    depends_on:
+      - postgres
+      - redis
+
+  frontend:
+    build: ./frontend-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      BACKEND_URL: http://backend:5000
+    volumes:
+      - ./frontend-streamlit:/app
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: notesdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
